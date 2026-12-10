@@ -27,7 +27,8 @@ This boilerplate ships with, and CI enforces:
 - **Stripe webhook signature verification**: `POST /stripe/webhook` rejects requests with a missing or invalid signature.
 - **Audit logging**: `App\Services\AuditLogger` and listeners in `app/Listeners` record `LOGIN`, `LOGIN_FAILED` (email only, never a password), `LOGOUT`, `REGISTRATION`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET`, and `EMAIL_VERIFIED` events to the `audit_logs` table.
 - **Secret scanning**: gitleaks runs in CI on every push and pull request.
-- **Dependency auditing**: `composer audit --locked` and `npm audit --audit-level=high` run in CI; Dependabot opens monthly update pull requests for composer, npm, and GitHub Actions dependencies. `package.json` overrides `postcss-selector-parser` under `@tailwindcss/typography`, because typography 0.5.20 pins 6.0.10, which has known advisories; remove the override once typography accepts 6.1.5 or later.
+- **Dependency auditing**: `composer audit --locked` and `npm audit --audit-level=high` run in CI; Dependabot opens monthly update pull requests for composer, npm, and GitHub Actions dependencies.
+- **Pinned transitive fix**: `package.json` overrides `postcss-selector-parser` to `^6.1.5` under `@tailwindcss/typography`. Typography 0.5.20 pins 6.0.10, which has known advisories fixed in 6.1.5. Remove the override once typography itself accepts 6.1.5 or later.
 
 ## Security Best Practices
 
