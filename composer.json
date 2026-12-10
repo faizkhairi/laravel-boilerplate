@@ -102,6 +102,12 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-4hy6-m98j-dz9f": "Feed range '>=12.45.0|<13.27.0' joins its bounds with OR, so it matches every version. GHSA-5wcm-3v2w-8362 covers >=12.45.0 <12.68.0 and >=13.0.0 <13.27.0 only. Remove once the feed range is corrected.",
+                "PKSA-8qx3-n5y5-vvnd": "Feed range '<11.44.1|>=12|<12.1.1' joins its bounds with OR, so it matches every version. GHSA-78fx-h6xr-vch4 covers <10.48.29, >=11.0.0 <11.44.1 and >=12.0.0 <12.1.1 only. Remove once the feed range is corrected."
+            }
         }
     },
     "minimum-stability": "stable",
