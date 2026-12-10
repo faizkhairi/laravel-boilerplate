@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuditLoggingTest extends TestCase
@@ -76,6 +77,43 @@ class AuditLoggingTest extends TestCase
             'user_id' => $user->id,
             'event' => 'REGISTRATION',
         ]);
+    }
+
+    public function test_a_verified_email_is_audit_logged(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        $this->actingAs($user)->get($verificationUrl);
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $user->id,
+            'event' => 'EMAIL_VERIFIED',
+        ]);
+        // Listeners are auto-discovered; registering one twice would log twice.
+        $this->assertSame(1, AuditLog::query()->where('event', 'EMAIL_VERIFIED')->count());
+    }
+
+    public function test_a_failed_email_verification_is_not_audit_logged(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1('wrong-email')]
+        );
+
+        $this->actingAs($user)->get($verificationUrl);
+
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+        $this->assertDatabaseMissing('audit_logs', ['event' => 'EMAIL_VERIFIED']);
     }
 
     public function test_a_password_reset_link_request_is_audit_logged(): void
