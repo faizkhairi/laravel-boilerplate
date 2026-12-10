@@ -29,6 +29,7 @@ This boilerplate ships with, and CI enforces:
 - **Secret scanning**: gitleaks runs in CI on every push and pull request.
 - **Dependency auditing**: `composer audit --locked` and `npm audit --audit-level=high` run in CI; Dependabot opens monthly update pull requests for composer, npm, and GitHub Actions dependencies.
 - **Pinned transitive fix**: `package.json` overrides `postcss-selector-parser` to `^6.1.5` under `@tailwindcss/typography`. Typography 0.5.20 pins 6.0.10, which has known advisories fixed in 6.1.5. Remove the override once typography itself accepts 6.1.5 or later.
+- **Ignored audit entries**: `composer.json` `config.audit.ignore` lists two `laravel/framework` advisories (PKSA-4hy6-m98j-dz9f, PKSA-8qx3-n5y5-vvnd) whose Packagist ranges are malformed and match every version. The GitHub advisories they mirror (GHSA-5wcm-3v2w-8362, GHSA-78fx-h6xr-vch4) do not cover the locked 13.46.0. Each entry states its reason; remove both once the Packagist ranges are corrected.
 
 ## Security Best Practices
 
